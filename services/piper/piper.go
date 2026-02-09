@@ -18,6 +18,14 @@ const (
 	stopped
 )
 
+// maximum buffer size = 1MiB
+const MaxBufferSize = 1 << 20
+
+var (
+	ErrPipingDone         = errors.New("piping done")
+	ErrBufferSizeExceeded = errors.New("maximum buffer size exceeded")
+)
+
 type Ticker struct {
 	*time.Ticker
 	skip chan struct{}
@@ -54,6 +62,11 @@ func New(ctx context.Context, throttlingDuration time.Duration) *Piper {
 func (p *Piper) Write(b []byte) (n int, err error) {
 	switch p.stage {
 	case buffering:
+		// Check if adding this data would exceed the maximum buffer size
+		if p.buf.Len()+len(b) > MaxBufferSize {
+			return 0, ErrBufferSizeExceeded
+		}
+
 		n, err = p.buf.Write(b)
 
 		select {
@@ -95,8 +108,6 @@ func (p *Piper) Write(b []byte) (n int, err error) {
 		panic("stage doesnt allow writing")
 	}
 }
-
-var ErrPipingDone = errors.New("piping done")
 
 // завершить пайпинг. вызывать только после завершения записи в пайпер
 func (p *Piper) Done() {

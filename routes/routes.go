@@ -7,9 +7,12 @@ import (
 
 // SetupRoutes sets up all application routes
 func SetupRoutes(router *gin.Engine) {
-	// Upload route - only accepts POST requests
+	// Upload route - generates ID and redirects
 	router.POST("/up", handlers.UploadHandler)
 
+	// Upload process route - handles actual upload
+	router.POST("/up/:id", handlers.UploadProcessHandler)
+
 	// Download route - only accepts GET requests
-	router.GET("/down", handlers.DownloadHandler)
+	router.GET("/down/:id", handlers.DownloadHandler)
 }
