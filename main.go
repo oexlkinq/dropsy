@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/oexlkinq/dropsy/middleware"
 	"github.com/oexlkinq/dropsy/routes"
+	"github.com/oexlkinq/dropsy/templates"
 )
 
 func main() {
@@ -17,6 +18,9 @@ func main() {
 
 	// Create Gin router
 	router := gin.New()
+
+	// Set HTML template
+	router.SetHTMLTemplate(templates.UploadTemplate)
 
 	// Add middleware
 	router.Use(gin.Recovery())                 // Recovery middleware

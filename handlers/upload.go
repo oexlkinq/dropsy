@@ -21,6 +21,14 @@ func UploadHandler(c *gin.Context) {
 	c.Redirect(http.StatusTemporaryRedirect, "/up/"+id)
 }
 
+// UploadPageHandler serves the HTML upload form with a pre-generated ID
+func UploadPageHandler(c *gin.Context) {
+	id := pwgen.GeneratePassword()
+	c.HTML(http.StatusOK, "upload.tmpl", gin.H{
+		"ID": id,
+	})
+}
+
 // UploadProcessHandler handles the actual file upload process
 func UploadProcessHandler(c *gin.Context) {
 	id := c.Param("id")
@@ -82,6 +90,8 @@ func UploadProcessHandler(c *gin.Context) {
 		pipe.Done()
 
 		slog.Debug("загрузка завершена")
+
+		c.String(http.StatusOK, "done")
 		return
 	}
 }

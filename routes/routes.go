@@ -15,4 +15,7 @@ func SetupRoutes(router *gin.Engine) {
 
 	// Download route - only accepts GET requests
 	router.GET("/down/:id", handlers.DownloadHandler)
+
+	// Upload page route - serves HTML form with pre-generated ID
+	router.GET("/up", handlers.UploadPageHandler)
 }
