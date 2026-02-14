@@ -61,9 +61,9 @@ func NewUpPipingHandler(connMgr *connections.Manager) func(c *gin.Context) {
 			_, err = io.Copy(pipe, part)
 			if err != nil {
 				slog.Error("Failed to copy data to pipe", "error", err)
-				// Check if it's a buffer overflow error
+				// Check if buffer exceeded
 				if errors.Is(err, piper.ErrBufferSizeExceeded) {
-					c.AbortWithStatusJSON(http.StatusRequestEntityTooLarge, gin.H{"error": "File too large"})
+					c.String(http.StatusNotFound, "still no download. stop buffering")
 				} else {
 					c.AbortWithStatus(http.StatusInternalServerError)
 				}
